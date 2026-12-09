@@ -36,6 +36,11 @@ export default interface Exporter extends BaseLedgerEntry, HasPreviousTxnID {
   ExportTicketNext?: number
   /** The account's Sequence on the other network. */
   ExportSequence?: number
+  /**
+   * The Sequence of the last transaction of the account's own on the other
+   * network that it imported as a proof.
+   */
+  ImportSequence?: number
   /** The ticket or Sequence of an automatic TicketCreate that is still out. */
   ExportTicketPending?: number
   /** The `ExportKeysSeq` of the UNLReport that the signer list was built for. */

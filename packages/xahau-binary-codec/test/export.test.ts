@@ -127,12 +127,14 @@ describe('Export amendment', () => {
     roundTrip(
       {
         TransactionType: 'Ingest',
-        Account: ACCOUNT,
-        Sequence: 1,
-        Fee: '10',
+        // nobody's transaction: account zero, unsequenced, free and unsigned
+        Account: 'rrrrrrrrrrrrrrrrrrrrrhoLvTp',
+        Sequence: 0,
+        Fee: '0',
         SigningPubKey: '',
         RemoteNetworkID: 0,
         LedgerSequence: 1234,
+        TransactionCount: 5,
         Blob: 'DEADBEEF',
       },
       '120055',
@@ -241,6 +243,7 @@ describe('Export amendment', () => {
         ExportFeeUnit: 10,
         LedgerSequence: 100,
         TransactionCount: 42,
+        ParentCloseTime: 800000000,
         BurnedDrops: '00000000000F4240',
         SampleFee: 12,
         PreviousTxnID: H1,

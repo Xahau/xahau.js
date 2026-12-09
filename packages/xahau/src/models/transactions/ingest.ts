@@ -13,8 +13,13 @@ import {
  * An Ingest transaction submits an XPOF (Export amendment), which proves what
  * the transactions of another network pay: an XRPL ledger's header and its
  * parent's, the UNL and validations behind it, its transaction tree down to
- * the leaf hashes, and a sample of its transactions in full. Free while it is
- * newer than the ledger already recorded for that network.
+ * the leaf hashes, and a sample of its transactions in full.
+ *
+ * It is nobody's: free, unsigned and open to anyone to submit, but the node
+ * accepts only the one canonical envelope, byte for byte. `Account` is account
+ * zero (`rrrrrrrrrrrrrrrrrrrrrhoLvTp`), `Sequence` is 0, `Fee` is '0',
+ * `SigningPubKey` is '', and `NetworkID` is set only when the node's network id
+ * is above 1024. There is no signature, no `Flags` and no `LastLedgerSequence`.
  *
  * @category Transaction Models
  */
@@ -24,6 +29,8 @@ export interface Ingest extends BaseTransaction {
   RemoteNetworkID: number
   /** The ledger index of the proven ledger on that network. */
   LedgerSequence: number
+  /** The number of leaves that the XPOF counts in its transaction tree. */
+  TransactionCount: number
   /** Hex value representing the XPOF. */
   Blob: string
 }
@@ -39,6 +46,7 @@ export function validateIngest(tx: Record<string, unknown>): void {
 
   validateRequiredField(tx, 'RemoteNetworkID', isNumber)
   validateRequiredField(tx, 'LedgerSequence', isNumber)
+  validateRequiredField(tx, 'TransactionCount', isNumber)
   validateRequiredField(tx, 'Blob', isString)
 
   if (!isHex(tx.Blob)) {

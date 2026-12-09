@@ -1,4 +1,5 @@
 import { assert } from 'chai'
+import { encode } from 'xahau-binary-codec'
 
 import {
   ExportInfoCommon,
@@ -13,7 +14,7 @@ import {
   teardownClient,
   type XrplIntegrationTestContext,
 } from '../setup'
-import { generateFundedWallet, testTransaction } from '../utils'
+import { ledgerAccept } from '../utils'
 import { forgeXpof } from '../xpof'
 
 // how long before each test case times out
@@ -33,15 +34,26 @@ describe('Ingest', function () {
       // the proof of ledger 1,000,000 of the XRPL, as signed by a VL
       // publisher that the node trusts (.ci-config/validators.txt)
       const xpof = forgeXpof(1_000_000)
-      const wallet = await generateFundedWallet(testContext.client)
+      // an Ingest is nobody's: the node accepts only this canonical envelope
+      // (NetworkID is the node's own, 21337 in .ci-config/xahaud.cfg)
       const tx: Ingest = {
         TransactionType: 'Ingest',
-        Account: wallet.classicAddress,
+        Account: 'rrrrrrrrrrrrrrrrrrrrrhoLvTp',
+        Sequence: 0,
+        Fee: '0',
+        SigningPubKey: '',
+        NetworkID: testContext.client.networkID,
         RemoteNetworkID: 0,
         LedgerSequence: xpof.ledgerSequence,
+        TransactionCount: xpof.transactions,
         Blob: xpof.blob,
       }
-      await testTransaction(testContext.client, tx, wallet)
+      const response = await testContext.client.request({
+        command: 'submit',
+        tx_blob: encode(tx),
+      })
+      assert.equal(response.result.engine_result, 'tesSUCCESS')
+      await ledgerAccept(testContext.client)
 
       const request: LedgerEntryRequest = {
         command: 'ledger_entry',
@@ -54,6 +66,7 @@ describe('Ingest', function () {
       assert.equal(node.RemoteNetworkID, 0)
       assert.equal(node.LedgerSequence, xpof.ledgerSequence)
       assert.equal(node.TransactionCount, xpof.transactions)
+      assert.isNumber(node.ParentCloseTime)
       assert.equal(Number(`0x${node.BurnedDrops}`), xpof.burnedDrops)
       assert.equal(node.SampleFee, xpof.sampleFee)
       // the first ledger proven of a network is the unit itself
@@ -72,7 +85,6 @@ describe('Ingest', function () {
         ledger_index: xpof.ledgerSequence,
         fee_unit: xpof.sampleFee,
         sample_fee: xpof.sampleFee,
-        transactions: xpof.transactions,
       })
     },
     TIMEOUT,

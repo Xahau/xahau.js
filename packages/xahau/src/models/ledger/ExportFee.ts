@@ -17,10 +17,18 @@ export default interface ExportFee extends BaseLedgerEntry, HasPreviousTxnID {
   ExportFeeUnit: number
   /** The index of the latest ledger proven. */
   LedgerSequence: number
-  /** The number of transactions in that ledger. */
+  /**
+   * The leaves its proof counted: the bar a rival proof offered in the same
+   * ledger must exceed.
+   */
   TransactionCount: number
-  /** The drops that those transactions burned between them, as a hex string (UInt64). */
+  /**
+   * This network's parent close time, in seconds since the Ripple epoch, when
+   * the record was taken; the next proof is spaced from it.
+   */
+  ParentCloseTime: number
+  /** The drops that the transactions of that ledger burned between them, as a hex string (UInt64). */
   BurnedDrops: string
-  /** The median fee unit sampled among those transactions. */
+  /** The median fee unit sampled among the transactions of that ledger. */
   SampleFee: number
 }

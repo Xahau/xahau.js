@@ -16,10 +16,13 @@ describe('Ingest', function () {
   beforeEach(function () {
     tx = {
       TransactionType: 'Ingest',
-      Account: 'rUn84CUYbNjRoTQ6mSW7BVJPSVJNLb1QLo',
-      Fee: '100',
+      Account: 'rrrrrrrrrrrrrrrrrrrrrhoLvTp',
+      Sequence: 0,
+      Fee: '0',
+      SigningPubKey: '',
       RemoteNetworkID: 0,
       LedgerSequence: 1234,
+      TransactionCount: 5,
       Blob: 'DEADBEEF',
     }
   })
@@ -46,6 +49,16 @@ describe('Ingest', function () {
   it('throws w/ invalid LedgerSequence', function () {
     tx.LedgerSequence = '1234'
     assertInvalid(tx, 'Ingest: invalid field LedgerSequence')
+  })
+
+  it('throws w/ missing TransactionCount', function () {
+    delete tx.TransactionCount
+    assertInvalid(tx, 'Ingest: missing field TransactionCount')
+  })
+
+  it('throws w/ invalid TransactionCount', function () {
+    tx.TransactionCount = '5'
+    assertInvalid(tx, 'Ingest: invalid field TransactionCount')
   })
 
   it('throws w/ missing Blob', function () {

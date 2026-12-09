@@ -4,7 +4,7 @@
 name: Node.js CI
 
 env:
-  XAHAUD_VERSION: 2026.11.12-HEAD+4386
+  XAHAUD_VERSION: 2026.11.23-HEAD+4431
 
 on:
   push:

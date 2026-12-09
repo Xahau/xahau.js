@@ -194,8 +194,6 @@ export interface ExportInfoNetwork {
   /** The drops per signature that exports default to. */
   fee_unit?: number
   sample_fee?: number
-  /** The number of transactions in that ledger. */
-  transactions?: number
 }
 
 /**

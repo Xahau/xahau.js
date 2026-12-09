@@ -21,6 +21,9 @@ import {
  * `SigningPubKey` is '', and `NetworkID` is set only when the node's network id
  * is above 1024. There is no signature, no `Flags` and no `LastLedgerSequence`.
  *
+ * So do not autofill or sign it, and do not pass it to `Client.submit` (which
+ * does both): send `encode(tx)` as the `tx_blob` of a `submit` request.
+ *
  * @category Transaction Models
  */
 export interface Ingest extends BaseTransaction {

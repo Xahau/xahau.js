@@ -28,7 +28,8 @@ async function errorOf(
 }
 
 // The success shape (ExportSetupResponse) needs the validators' export keys on
-// the ledger: they take 512+ paced ledgers to register, so it is not tested.
+// the ledger: the CI node has no validator key to register one for, so it is
+// not tested.
 describe('export_setup', function () {
   let testContext: XrplIntegrationTestContext
 

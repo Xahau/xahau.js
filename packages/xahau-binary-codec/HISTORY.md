@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+* Support for the `IntegerBalances` amendment: new `Int640` and `CompactCurrency` serialized types and the `BalanceInt`, `LowLimitInt`, `HighLimitInt`, `LockedBalanceInt`, `LowAccount`, `HighAccount` and `LineCurrency` fields
 * Update `definitions.json` for xahaud 2026.12.7-release+4453: new `LastTxnTime`, `Time` and `JsonTxDelta` fields
 
 ## 2.3.1 (2026-11-09)

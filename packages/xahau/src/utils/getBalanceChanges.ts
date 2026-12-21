@@ -20,6 +20,10 @@ interface Fields {
   Balance?: Amount
   LowLimit?: IssuedCurrencyAmount
   HighLimit?: IssuedCurrencyAmount
+  BalanceInt?: string
+  LowAccount?: string
+  HighAccount?: string
+  LineCurrency?: string
   // eslint-disable-next-line @typescript-eslint/member-ordering -- okay here, just some of the fields are typed to make it easier
   [field: string]: unknown
 }
@@ -75,14 +79,20 @@ function getValue(balance: Amount): BigNumber {
   return new BigNumber(balance.value)
 }
 
+// A compact trust line (IntegerBalances) has BalanceInt in place of Balance.
+function getBalance(fields?: Fields): Amount | undefined {
+  return fields?.Balance ?? fields?.BalanceInt
+}
+
 function computeBalanceChange(node: NormalizedNode): BigNumber | null {
   let value: BigNumber | null = null
-  if (node.NewFields?.Balance) {
-    value = getValue(node.NewFields.Balance)
-  } else if (node.PreviousFields?.Balance && node.FinalFields?.Balance) {
-    value = getValue(node.FinalFields.Balance).minus(
-      getValue(node.PreviousFields.Balance),
-    )
+  const newBalance = getBalance(node.NewFields)
+  const previousBalance = getBalance(node.PreviousFields)
+  const finalBalance = getBalance(node.FinalFields)
+  if (newBalance) {
+    value = getValue(newBalance)
+  } else if (previousBalance && finalBalance) {
+    value = getValue(finalBalance).minus(getValue(previousBalance))
   }
   if (value === null || value.isZero()) {
     return null
@@ -122,6 +132,24 @@ function flipTrustlinePerspective(balanceChange: BalanceChange): BalanceChange {
   }
 }
 
+function getLowAccount(fields?: Fields): string {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- we know that this is true
+  return (fields?.LowLimit?.issuer ?? fields?.LowAccount) as string
+}
+
+function getHighAccount(fields?: Fields): string | undefined {
+  return fields?.HighLimit?.issuer ?? fields?.HighAccount
+}
+
+function getLineCurrency(fields?: Fields): string {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- we know that this is true
+  return (
+    typeof fields?.Balance === 'object'
+      ? fields.Balance.currency
+      : fields?.LineCurrency
+  ) as string
+}
+
 function getTrustlineQuantity(node: NormalizedNode): BalanceChange[] | null {
   const value = computeBalanceChange(node)
 
@@ -138,12 +166,10 @@ function getTrustlineQuantity(node: NormalizedNode): BalanceChange[] | null {
 
   // the balance is always from low node's perspective
   const result = {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- we know that this is true
-    account: fields?.LowLimit?.issuer as string,
+    account: getLowAccount(fields),
     balance: {
-      issuer: fields?.HighLimit?.issuer,
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- we know that this is true
-      currency: (fields?.Balance as IssuedCurrencyAmount).currency,
+      issuer: getHighAccount(fields),
+      currency: getLineCurrency(fields),
       value: value.toString(),
     },
   }

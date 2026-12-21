@@ -2,6 +2,9 @@
 
 ## Unreleased Changes
 
+### Added
+* Support for the `IntegerBalances` amendment: the `BalanceInt`, `LowLimitInt`, `HighLimitInt`, `LockedBalanceInt`, `LowAccount`, `HighAccount` and `LineCurrency` fields on `RippleState` (the legacy `Balance`, `LowLimit` and `HighLimit` are now optional in the type), and `getBalanceChanges` handling compact trust lines in metadata decoded from binary
+
 ## 4.3.0 (2026-11-09)
 
 ### Added

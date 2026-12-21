@@ -22,18 +22,59 @@ export default interface RippleState extends BaseLedgerEntry, HasPreviousTxnID {
    * The balance of the trust line, from the perspective of the low account. A
    * negative balance indicates that the low account has issued currency to the
    * high account. The issuer is always the neutral value ACCOUNT_ONE.
+   * JSON-RPC responses always include it (xahaud adds the legacy fields to a
+   * compact line); it is absent only from the binary form of a compact line.
    */
-  Balance: IssuedCurrencyAmount
+  Balance?: IssuedCurrencyAmount
   /**
    * The limit that the low account has set on the trust line. The issuer is
    * the address of the low account that set this limit.
+   * JSON-RPC responses always include it; it is absent only from the binary
+   * form of a compact line.
    */
-  LowLimit: IssuedCurrencyAmount
+  LowLimit?: IssuedCurrencyAmount
   /**
    * The limit that the high account has set on the trust line. The issuer is
    * the address of the high account that set this limit.
+   * JSON-RPC responses always include it; it is absent only from the binary
+   * form of a compact line.
    */
-  HighLimit: IssuedCurrencyAmount
+  HighLimit?: IssuedCurrencyAmount
+  /**
+   * The balance of the trust line as an exact decimal string in tokens. Present
+   * only on a compact trust line (IntegerBalances amendment).
+   */
+  BalanceInt?: string
+  /**
+   * The limit the low account has set, as an exact decimal string in tokens.
+   * Present only on a compact trust line (IntegerBalances amendment).
+   */
+  LowLimitInt?: string
+  /**
+   * The limit the high account has set, as an exact decimal string in tokens.
+   * Present only on a compact trust line (IntegerBalances amendment).
+   */
+  HighLimitInt?: string
+  /**
+   * The locked balance as an exact decimal string in tokens. Present only on a
+   * compact trust line (IntegerBalances amendment).
+   */
+  LockedBalanceInt?: string
+  /**
+   * The low account. Present only on a compact trust line (IntegerBalances
+   * amendment).
+   */
+  LowAccount?: string
+  /**
+   * The high account. Present only on a compact trust line (IntegerBalances
+   * amendment).
+   */
+  HighAccount?: string
+  /**
+   * The currency of the trust line. Present only on a compact trust line
+   * (IntegerBalances amendment).
+   */
+  LineCurrency?: string
   /**
    * A hint indicating which page of the low account's owner directory links to
    * this object, in case the directory consists of multiple pages.

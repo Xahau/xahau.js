@@ -2451,6 +2451,26 @@
       }
     ],
     [
+      "LowAccount",
+      {
+        "isSerialized": true,
+        "isSigningField": true,
+        "isVLEncoded": true,
+        "nth": 97,
+        "type": "AccountID"
+      }
+    ],
+    [
+      "HighAccount",
+      {
+        "isSerialized": true,
+        "isSigningField": true,
+        "isVLEncoded": true,
+        "nth": 98,
+        "type": "AccountID"
+      }
+    ],
+    [
       "Inform",
       {
         "isSerialized": true,
@@ -3461,6 +3481,56 @@
       }
     ],
     [
+      "BalanceInt",
+      {
+        "isSerialized": true,
+        "isSigningField": true,
+        "isVLEncoded": false,
+        "nth": 1,
+        "type": "Int640"
+      }
+    ],
+    [
+      "LowLimitInt",
+      {
+        "isSerialized": true,
+        "isSigningField": true,
+        "isVLEncoded": false,
+        "nth": 2,
+        "type": "Int640"
+      }
+    ],
+    [
+      "HighLimitInt",
+      {
+        "isSerialized": true,
+        "isSigningField": true,
+        "isVLEncoded": false,
+        "nth": 3,
+        "type": "Int640"
+      }
+    ],
+    [
+      "LockedBalanceInt",
+      {
+        "isSerialized": true,
+        "isSigningField": true,
+        "isVLEncoded": false,
+        "nth": 4,
+        "type": "Int640"
+      }
+    ],
+    [
+      "LineCurrency",
+      {
+        "isSerialized": true,
+        "isSigningField": true,
+        "isVLEncoded": false,
+        "nth": 1,
+        "type": "CompactCurrency"
+      }
+    ],
+    [
       "Transaction",
       {
         "isSerialized": false,
@@ -3945,6 +4015,7 @@
     "AccountID": 8,
     "Amount": 6,
     "Blob": 7,
+    "CompactCurrency": 41,
     "Currency": 26,
     "Done": -1,
     "Hash128": 4,
@@ -3953,6 +4024,7 @@
     "Hash256": 5,
     "Hash384": 22,
     "Hash512": 23,
+    "Int640": 40,
     "Issue": 24,
     "LedgerEntry": 10002,
     "Metadata": 10004,

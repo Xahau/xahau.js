@@ -1,5 +1,6 @@
 import { assert } from 'chai'
 
+import { TransactionMetadata } from '../../src'
 import { getBalanceChanges } from '../../src/utils'
 import paymentToken from '../fixtures/utils/paymentToken.json'
 import paymentTokenDestinationNoBalance from '../fixtures/utils/paymentTokenDestinationNoBalance.json'
@@ -450,5 +451,129 @@ describe('getBalanceChanges', function () {
       },
     ]
     assert.deepStrictEqual(result, expected)
+  })
+
+  describe('compact trust lines (IntegerBalances)', function () {
+    const low = 'rLDYrujdKUfVx28T9vRDAbyJ7G2WVXKo4K'
+    const high = 'rKmBGxocj9Abgy25J51Mk1iqFzW9aVF9Tc'
+    const legacy = (value: string): Record<string, unknown> => ({
+      Balance: { currency: 'USD', issuer: 'rrrrrrrrrrrrrrrrrrrrBZbvji', value },
+      LowLimit: { currency: 'USD', issuer: low, value: '1000' },
+      HighLimit: { currency: 'USD', issuer: high, value: '0' },
+    })
+    const compact = (balance?: string): Record<string, unknown> => ({
+      ...(balance === undefined ? {} : { BalanceInt: balance }),
+      LowAccount: low,
+      HighAccount: high,
+      LineCurrency: 'USD',
+    })
+    const meta = (node: Record<string, unknown>): TransactionMetadata =>
+      ({
+        TransactionIndex: 0,
+        TransactionResult: 'tesSUCCESS',
+        AffectedNodes: [
+          {
+            [Object.keys(node)[0]]: {
+              LedgerEntryType: 'RippleState',
+              LedgerIndex: 'AA',
+              ...(Object.values(node)[0] as object),
+            },
+          },
+        ],
+      }) as never
+    const expected = (value: string, negated: string): object[] => [
+      {
+        account: low,
+        balances: [{ issuer: high, currency: 'USD', value }],
+      },
+      {
+        account: high,
+        balances: [{ issuer: low, currency: 'USD', value: negated }],
+      },
+    ]
+
+    it('JSON-RPC node with legacy and compact fields matches legacy only', function () {
+      const legacyOnly = meta({
+        ModifiedNode: {
+          PreviousFields: { Balance: legacy('10').Balance },
+          FinalFields: legacy('12.5'),
+        },
+      })
+      const both = meta({
+        ModifiedNode: {
+          PreviousFields: { Balance: legacy('10').Balance, BalanceInt: '10' },
+          FinalFields: { ...legacy('12.5'), ...compact('12.5') },
+        },
+      })
+      assert.deepStrictEqual(
+        getBalanceChanges(both),
+        getBalanceChanges(legacyOnly),
+      )
+      assert.deepStrictEqual(getBalanceChanges(both), expected('2.5', '-2.5'))
+    })
+
+    it('converting node: legacy previous, compact final', function () {
+      const result = getBalanceChanges(
+        meta({
+          ModifiedNode: {
+            PreviousFields: legacy('10'),
+            FinalFields: compact('124.45'),
+          },
+        }),
+      )
+      assert.deepStrictEqual(result, expected('114.45', '-114.45'))
+    })
+
+    it('compact to compact', function () {
+      const result = getBalanceChanges(
+        meta({
+          ModifiedNode: {
+            PreviousFields: { BalanceInt: '124.45' },
+            FinalFields: compact('124.450000000000000001'),
+          },
+        }),
+      )
+      assert.deepStrictEqual(
+        result,
+        expected('0.000000000000000001', '-0.000000000000000001'),
+      )
+    })
+
+    it('compact to compact, to and from a zero balance', function () {
+      // only NewFields leaves a zero BalanceInt out
+      assert.deepStrictEqual(
+        getBalanceChanges(
+          meta({
+            ModifiedNode: {
+              PreviousFields: { BalanceInt: '5' },
+              FinalFields: compact('0'),
+            },
+          }),
+        ),
+        expected('-5', '5'),
+      )
+      assert.deepStrictEqual(
+        getBalanceChanges(
+          meta({
+            ModifiedNode: {
+              PreviousFields: { BalanceInt: '0' },
+              FinalFields: compact('5'),
+            },
+          }),
+        ),
+        expected('5', '-5'),
+      )
+    })
+
+    it('created compact node', function () {
+      assert.deepStrictEqual(
+        getBalanceChanges(meta({ CreatedNode: { NewFields: compact('5') } })),
+        expected('5', '-5'),
+      )
+      assert.deepStrictEqual(
+        getBalanceChanges(meta({ CreatedNode: { NewFields: compact() } })),
+        [],
+      )
+    })
   })
 })

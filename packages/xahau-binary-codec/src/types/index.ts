@@ -1,10 +1,12 @@
 import { AccountID } from './account-id'
 import { Amount } from './amount'
 import { Blob } from './blob'
+import { CompactCurrency } from './compact-currency'
 import { Currency } from './currency'
 import { Hash128 } from './hash-128'
 import { Hash160 } from './hash-160'
 import { Hash256 } from './hash-256'
+import { Int640 } from './int-640'
 import { Issue } from './issue'
 import { PathSet } from './path-set'
 import { STArray } from './st-array'
@@ -22,10 +24,12 @@ const coreTypes: Record<string, typeof SerializedType> = {
   AccountID,
   Amount,
   Blob,
+  CompactCurrency,
   Currency,
   Hash128,
   Hash160,
   Hash256,
+  Int640,
   Issue,
   PathSet,
   STArray,
@@ -48,10 +52,12 @@ export {
   AccountID,
   Amount,
   Blob,
+  CompactCurrency,
   Currency,
   Hash128,
   Hash160,
   Hash256,
+  Int640,
   PathSet,
   STArray,
   STObject,
